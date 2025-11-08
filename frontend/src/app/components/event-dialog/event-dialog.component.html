@@ -1,0 +1,120 @@
+<form [formGroup]="eventForm" class="event-form">
+  <div class="form-group">
+    <label for="title">Event Title *</label>
+    <input
+      id="title"
+      type="text"
+      formControlName="title"
+      placeholder="Enter event title"
+      class="form-input"
+    />
+    <div *ngIf="eventForm.get('title')?.invalid && eventForm.get('title')?.touched" class="error-message">
+      Title is required
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="description">Description</label>
+    <textarea
+      id="description"
+      formControlName="description"
+      placeholder="Event description"
+      class="form-textarea"
+      rows="3"
+    ></textarea>
+  </div>
+
+  <div class="form-row">
+    <div class="form-group">
+      <label for="startTime">Start Time *</label>
+      <input
+        id="startTime"
+        type="datetime-local"
+        formControlName="startTime"
+        class="form-input"
+      />
+      <div *ngIf="eventForm.get('startTime')?.invalid && eventForm.get('startTime')?.touched" class="error-message">
+        Start time is required
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="endTime">End Time *</label>
+      <input
+        id="endTime"
+        type="datetime-local"
+        formControlName="endTime"
+        class="form-input"
+      />
+      <div *ngIf="eventForm.get('endTime')?.invalid && eventForm.get('endTime')?.touched" class="error-message">
+        End time is required
+      </div>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="participants">Participants * (comma-separated emails)</label>
+    <input
+      id="participants"
+      type="text"
+      formControlName="participants"
+      placeholder="email1@example.com, email2@example.com"
+      class="form-input"
+    />
+    <div *ngIf="eventForm.get('participants')?.invalid && eventForm.get('participants')?.touched" class="error-message">
+      At least one participant is required
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Category</label>
+    <div class="category-buttons">
+      <button
+        *ngFor="let cat of categories"
+        type="button"
+        class="category-btn"
+        [class.active]="eventForm.get('category')?.value === cat"
+        [style.backgroundColor]="eventForm.get('category')?.value === cat ? categoryColors[cat] : '#e5e7eb'"
+        (click)="selectCategory(cat)"
+      >
+        {{ cat }}
+      </button>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Color</label>
+    <div class="color-picker">
+      <button
+        *ngFor="let color of ['#3b82f6', '#ef4444', '#10b981', '#f97316', '#8b5cf6', '#ec4899', '#06b6d4', '#eab308']"
+        type="button"
+        class="color-btn"
+        [style.backgroundColor]="color"
+        [class.active]="selectedColor === color"
+        (click)="selectColor(color)"
+      ></button>
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label for="location">Location</label>
+    <input
+      id="location"
+      type="text"
+      formControlName="location"
+      placeholder="Event location"
+      class="form-input"
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="notes">Notes</label>
+    <textarea
+      id="notes"
+      formControlName="notes"
+      placeholder="Additional notes"
+      class="form-textarea"
+      rows="2"
+    ></textarea>
+  </div>
+</form>

@@ -1,0 +1,37 @@
+<div class="calendar-grid-container">
+  <div class="calendar-grid">
+    <div class="weekday-header">
+      <div *ngFor="let day of weekDays" class="weekday">
+        {{ day }}
+      </div>
+    </div>
+
+    <div class="calendar-days">
+      <div
+        *ngFor="let day of calendarDays"
+        class="calendar-day"
+        [class.other-month]="!day.isCurrentMonth"
+        [class.today]="day.isToday"
+        (click)="onDateClick(day)"
+      >
+        <div class="day-number">{{ day.date.getDate() }}</div>
+
+        <div class="day-events">
+          <div
+            *ngFor="let event of day.events.slice(0, 2)"
+            class="event-item"
+            [style.backgroundColor]="getEventColor(event)"
+            (click)="onEventClick(event, $event)"
+          >
+            <span class="event-time">{{ getFormattedTime(event) }}</span>
+            <span class="event-title">{{ event.title }}</span>
+          </div>
+
+          <div *ngIf="day.events.length > 2" class="event-more">
+            +{{ day.events.length - 2 }} more
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

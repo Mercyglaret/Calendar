@@ -1,0 +1,173 @@
+<div class="calendar-container">
+  <div *ngIf="getErrorMessage()" class="error-banner">
+    <span>{{ getErrorMessage() }}</span>
+    <button class="close-error" (click)="eventStore.setError(null)">✕</button>
+  </div>
+
+  <div class="calendar-header">
+    <div class="header-title">
+      <h1>Calendar App</h1>
+      <div class="month-navigation">
+        <button class="nav-btn" (click)="previousMonth()" title="Previous month">
+          ←
+        </button>
+        <span class="current-month">{{ getMonthYear() }}</span>
+        <button class="nav-btn" (click)="nextMonth()" title="Next month">
+          →
+        </button>
+        <button class="nav-btn today-btn" (click)="goToToday()" title="Go to today">
+          Today
+        </button>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keyup)="searchEvents()"
+        placeholder="Search events..."
+        class="search-input"
+      />
+
+      <div class="filter-buttons">
+        <button
+          [class.active]="filterCategory === 'all'"
+          (click)="filterByCategory('all')"
+          class="filter-btn"
+        >
+          All
+        </button>
+        <button
+          [class.active]="filterCategory === 'work'"
+          (click)="filterByCategory('work')"
+          class="filter-btn"
+        >
+          Work
+        </button>
+        <button
+          [class.active]="filterCategory === 'personal'"
+          (click)="filterByCategory('personal')"
+          class="filter-btn"
+        >
+          Personal
+        </button>
+        <button
+          [class.active]="filterCategory === 'meeting'"
+          (click)="filterByCategory('meeting')"
+          class="filter-btn"
+        >
+          Meeting
+        </button>
+      </div>
+
+      <button class="btn-primary" (click)="openCreateDialog()">
+        + New Event
+      </button>
+    </div>
+  </div>
+
+  <div class="calendar-main">
+    <app-calendar-grid
+      [currentDate]="currentDate"
+      [events]="getEventsByMonth()"
+      (dateClicked)="onDateClicked($event)"
+      (eventClicked)="onEventClicked($event)"
+    ></app-calendar-grid>
+  </div>
+
+  <div class="calendar-footer">
+    <button (click)="exportEvents()" class="btn-secondary">
+      Export
+    </button>
+    <label class="btn-secondary">
+      Import
+      <input
+        type="file"
+        accept=".json"
+        (change)="importEvents($event)"
+        style="display: none"
+      />
+    </label>
+    <button (click)="clearAllEvents()" class="btn-secondary">
+      Clear All
+    </button>
+  </div>
+</div>
+
+<div *ngIf="showDialog" class="modal-overlay" (click)="closeDialog()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>
+        {{
+          dialogMode === 'create'
+            ? 'Create New Event'
+            : dialogMode === 'edit'
+              ? 'Edit Event'
+              : 'Event Details'
+        }}
+      </h2>
+      <button class="close-btn" (click)="closeDialog()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <app-event-dialog #eventDialog></app-event-dialog>
+
+      <div *ngIf="dialogMode === 'view' && selectedEvent" class="event-details">
+        <div class="detail-item">
+          <strong>Start:</strong>
+          {{ selectedEvent.startTime | date: 'medium' }}
+        </div>
+        <div class="detail-item">
+          <strong>End:</strong>
+          {{ selectedEvent.endTime | date: 'medium' }}
+        </div>
+        <div class="detail-item" *ngIf="selectedEvent.location">
+          <strong>Location:</strong>
+          {{ selectedEvent.location }}
+        </div>
+        <div class="detail-item">
+          <strong>Participants:</strong>
+          {{ selectedEvent.participants.join(', ') }}
+        </div>
+        <div class="detail-item" *ngIf="selectedEvent.notes">
+          <strong>Notes:</strong>
+          {{ selectedEvent.notes }}
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button
+        *ngIf="dialogMode !== 'view'"
+        class="btn-primary"
+        (click)="saveEvent()"
+      >
+        Save
+      </button>
+      <button
+        *ngIf="dialogMode === 'view'"
+        class="btn-primary"
+        (click)="openEditDialog()"
+      >
+        Edit
+      </button>
+      <button
+        *ngIf="dialogMode === 'view'"
+        class="btn-danger"
+        (click)="deleteEvent()"
+      >
+        Delete
+      </button>
+      <button class="btn-secondary" (click)="closeDialog()">
+        {{
+          dialogMode === 'view' ? 'Close' : 'Cancel'
+        }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<div *ngIf="isLoading" class="loading-spinner">
+  <div class="spinner"></div>
+</div>
